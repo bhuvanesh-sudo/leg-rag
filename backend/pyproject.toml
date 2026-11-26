@@ -20,7 +20,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5", "matplotlib>=3.8"]
+eval = ["matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
 include = ["legalrag*"]

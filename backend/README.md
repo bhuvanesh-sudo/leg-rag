@@ -49,6 +49,31 @@ python -m pytest -m slow    # end-to-end with the real models (downloads them)
 python -m ruff check .
 ```
 
+## Evaluation
+
+Retrieval quality is measured on [CUAD](https://www.atticusprojectai.org/cuad), a public set of
+510 real contracts where lawyers marked the clauses for 41 clause types (CC BY 4.0). The harness
+uses a fixed 50-contract sample of CUAD's test split (`eval/datasets/cuad_subset.json`).
+
+```bash
+python -m eval.run retrieval                          # all five configs on the 50 contracts
+python -m eval.run retrieval --configs bm25,dense     # just these configs
+python -m eval.run retrieval --contracts 10 --limit 100   # quicker: 10 contracts, 100 questions
+```
+
+The first run downloads CUAD (about 18 MB, into `eval/.cache/`) and the models. Each run:
+
+- indexes the contracts into a throwaway database (your document library is not touched);
+- saves the results as an eval run (see `GET /eval/runs`);
+- writes `eval/reports/<date>-retrieval.md`, a chart, and `eval/reports/latest.md`.
+
+Configs: `bm25`, `dense`, `hybrid_rrf`, `hybrid_rrf_rerank`, `hybrid_rrf_rerank_expand`.
+A chunk counts as a correct hit when it overlaps a lawyer-marked answer. Metrics:
+
+- **recall@k**: share of those chunks found in the top k results.
+- **MRR**: 1 / rank of the first correct result.
+- **nDCG@5**: how well the top 5 are ordered.
+
 ## Example
 
 ```bash
