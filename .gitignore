@@ -1,3 +1,4 @@
+.venv/
 venv/
 api_key.py
 __pycache__/
@@ -12,3 +13,4 @@ backend/.pytest_cache/
 *.egg-info/
 .superpowers/
 .ruff_cache/
+backend/eval/.cache/
