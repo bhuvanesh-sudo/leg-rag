@@ -54,8 +54,10 @@ def create_app(
     )
 
     from legalrag.api.routes_docs import router as docs_router
+    from legalrag.api.routes_eval import router as eval_router
     from legalrag.api.routes_search import router as search_router
 
     app.include_router(docs_router)
     app.include_router(search_router)
+    app.include_router(eval_router)
     return app

@@ -7,11 +7,11 @@ from legalrag.db import Database, migrate
 
 def test_migrate_creates_tables_and_is_idempotent(tmp_path):
     db = Database(tmp_path / "t.db")
-    assert migrate(db) == ["001_core"]
+    assert migrate(db) == ["001_core", "002_eval_runs"]
     assert migrate(db) == []
     with db.session() as c:
         names = {r["name"] for r in c.execute("select name from sqlite_master")}
-    assert {"documents", "chunks", "chunks_fts", "chunk_vecs"} <= names
+    assert {"documents", "chunks", "chunks_fts", "chunk_vecs", "eval_runs"} <= names
 
 
 def test_fts5_and_vec0_are_usable(db):
