@@ -4,4 +4,11 @@ __pycache__/
 .env
 model/indexes/
 model/uploads/
-RAG/
+docs/
+
+# backend v2
+backend/data/
+backend/.pytest_cache/
+*.egg-info/
+.superpowers/
+.ruff_cache/
