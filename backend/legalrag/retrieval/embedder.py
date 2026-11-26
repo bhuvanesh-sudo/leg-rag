@@ -28,7 +28,7 @@ class BgeEmbedder:
 
         self.model = SentenceTransformer(model_name)
         self.batch_size = batch_size
-        self.dim = int(self.model.get_sentence_embedding_dimension())
+        self.dim = int(self.model.get_embedding_dimension())
         self._query = lru_cache(maxsize=512)(self._embed_query_uncached)
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
