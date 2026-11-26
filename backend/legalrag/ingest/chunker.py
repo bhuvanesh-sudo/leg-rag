@@ -10,6 +10,8 @@ from legalrag.schemas import ChunkDraft, PageBoxes
 from legalrag.text import split_sentences
 
 PATH_SEP = " › "
+MAX_CHARS = 1200
+OVERLAP = 150
 INLINE_PREFIX_MAX = 200
 
 # A container keyword + number, then end of line or a non-lowercase continuation, so body
@@ -65,6 +67,8 @@ class _Unit:
 class _Sentence:
     text: str
     block: TextBlock
+    start: int  # document offset of the first character
+    end: int  # document offset just past the last character
 
 
 def _merge_boxes(blocks: list[TextBlock]) -> list[PageBoxes]:
@@ -79,7 +83,15 @@ def _merge_boxes(blocks: list[TextBlock]) -> list[PageBoxes]:
     return [PageBoxes(page=p, bbox=tuple(v)) for p, v in sorted(by_page.items())]
 
 
-def _draft(ord_: int, text: str, unit: _Unit, blocks: list[TextBlock], group: int | None) -> ChunkDraft:
+def _draft(
+    ord_: int,
+    text: str,
+    unit: _Unit,
+    blocks: list[TextBlock],
+    group: int | None,
+    span: tuple[int, int] | None = None,
+    prefix_span: tuple[int, int] | None = None,
+) -> ChunkDraft:
     uniq = list({id(b): b for b in blocks}.values())
     return ChunkDraft(
         ord=ord_,
@@ -90,22 +102,33 @@ def _draft(ord_: int, text: str, unit: _Unit, blocks: list[TextBlock], group: in
         page_end=max(b.page for b in uniq),
         bboxes=_merge_boxes(uniq),
         parent_group=group,
-        char_start=min(b.char_start for b in uniq),
-        char_end=max(b.char_start + len(b.text) for b in uniq),
+        char_start=span[0] if span else min(b.char_start for b in uniq),
+        char_end=span[1] if span else max(b.char_start + len(b.text) for b in uniq),
+        prefix_span=prefix_span,
     )
 
 
 def _sentences(blocks: list[TextBlock], capacity: int) -> list[_Sentence]:
     out: list[_Sentence] = []
     for block in blocks:
+        cursor = 0
+
+        def add(segment: str, block: TextBlock = block) -> None:
+            nonlocal cursor
+            found = block.text.find(segment, cursor)
+            idx = found if found != -1 else cursor
+            out.append(_Sentence(segment, block, block.char_start + idx,
+                                 block.char_start + idx + len(segment)))
+            cursor = idx + len(segment)
+
         for s in split_sentences(block.text):
             while len(s) > capacity:  # pathological sentence: wrap on whitespace
                 cut = s.rfind(" ", 0, capacity)
                 cut = cut if cut > 0 else capacity
-                out.append(_Sentence(s[:cut].strip(), block))
+                add(s[:cut].strip())
                 s = s[cut:].strip()
             if s:
-                out.append(_Sentence(s, block))
+                add(s)
     return out
 
 
@@ -149,18 +172,23 @@ def _split_unit(unit: _Unit, start_ord: int, max_chars: int, overlap: int) -> li
     else:
         prefix, splittable = "", unit.body
     capacity = max_chars - (len(prefix) + 2 if prefix else 0)
+    prefix_span = (hb.char_start, hb.char_start + len(prefix)) if hb is not None else None
     pieces = _pack(_sentences(splittable, capacity), capacity, overlap)
     drafts = []
     for i, piece in enumerate(pieces):
         body = _join(piece)
         text = f"{prefix}\n\n{body}" if prefix else body
         blocks = [s.block for s in piece] + ([hb] if hb is not None else [])
-        drafts.append(_draft(start_ord + i, text, unit, blocks, start_ord))
+        span = (piece[0].start, piece[-1].end)
+        drafts.append(_draft(start_ord + i, text, unit, blocks, start_ord, span, prefix_span))
     return drafts
 
 
 def chunk_blocks(
-    blocks: list[TextBlock], body_font_size: float, max_chars: int = 1200, overlap: int = 150
+    blocks: list[TextBlock],
+    body_font_size: float,
+    max_chars: int = MAX_CHARS,
+    overlap: int = OVERLAP,
 ) -> list[ChunkDraft]:
     units: list[_Unit] = []
     stack: list[Heading] = []

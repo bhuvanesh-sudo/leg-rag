@@ -25,6 +25,8 @@ class ChunkDraft(BaseModel):
     parent_group: int | None
     char_start: int = 0
     char_end: int = 0
+    # Document offsets of the heading text repeated at the top of a split piece, if any.
+    prefix_span: tuple[int, int] | None = None
 
 
 DocumentStatus = Literal["queued", "parsing", "indexing", "ready", "failed"]
@@ -81,3 +83,14 @@ class RetrievedChunk(BaseModel):
 class RetrievalResult(BaseModel):
     chunks: list[RetrievedChunk]
     trace: RetrievalTrace
+
+
+class EvalRun(BaseModel):
+    id: int
+    kind: str
+    dataset: str
+    config: dict
+    prompt_version: str | None
+    git_sha: str | None
+    metrics: dict
+    created_at: str

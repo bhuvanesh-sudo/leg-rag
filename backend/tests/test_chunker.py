@@ -69,3 +69,34 @@ def test_section_path_does_not_cross_articles(contract_pdf):
     p = parse_pdf(contract_pdf, ocr=False)
     c121 = next(c for c in chunk_blocks(p.blocks, p.body_font_size) if c.clause_ref == "12.1")
     assert c121.section_path == "12.1 Limitation of Liability"
+
+
+def test_split_pieces_have_distinct_exact_spans(contract_pdf):
+    p = parse_pdf(contract_pdf, ocr=False)
+    joined = "\n\n".join(b.text for b in p.blocks)
+    parts = [c for c in chunk_blocks(p.blocks, p.body_font_size) if c.clause_ref == "12.1"]
+    starts = [c.char_start for c in parts]
+    assert starts == sorted(starts) and len(set(starts)) == len(parts)
+    for c in parts:
+        body = c.text.split("\n\n", 1)[1]
+        first, last = split_sentences(body)[0], split_sentences(body)[-1]
+        span = joined[c.char_start : c.char_end]
+        assert span.startswith(first) and span.endswith(last)
+
+
+def test_text_offsets_point_into_original_text():
+    para = " ".join(f"Clause sentence number {i} sets a duty for party {i}." for i in range(60))
+    text = f"1. Duties.\n\n{para}\n\n2. Fees. Customer pays monthly."
+    chunks = chunk_blocks(blocks_from_text(text), 0.0)
+    for c in chunks:
+        body = c.text.split("\n\n", 1)[1] if c.parent_group is not None else c.text
+        assert text[c.char_start : c.char_end].endswith(split_sentences(body)[-1])
+
+
+def test_split_pieces_record_heading_prefix_span():
+    head = "8. Governing Law. The laws of Delaware govern this Addendum."
+    para = " ".join(f"Sentence {i} sets out dispute step {i} for the parties." for i in range(40))
+    text = f"{head}\n\n{para}"
+    parts = [c for c in chunk_blocks(blocks_from_text(text), 0.0) if c.clause_ref == "8"]
+    assert len(parts) >= 2
+    assert all(c.prefix_span == (0, len(head)) for c in parts)
