@@ -1,0 +1,83 @@
+"""Pydantic models shared across backend modules."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+BBox = tuple[float, float, float, float]
+
+
+class PageBoxes(BaseModel):
+    page: int
+    bbox: BBox
+
+
+class ChunkDraft(BaseModel):
+    ord: int
+    text: str
+    section_path: str
+    clause_ref: str | None
+    page_start: int
+    page_end: int
+    bboxes: list[PageBoxes]
+    parent_group: int | None
+    char_start: int = 0
+    char_end: int = 0
+
+
+DocumentStatus = Literal["queued", "parsing", "indexing", "ready", "failed"]
+
+
+class Document(BaseModel):
+    id: str
+    filename: str
+    sha256: str
+    num_pages: int | None
+    status: DocumentStatus
+    error: str | None
+    warnings: list[str]
+    created_at: str
+
+
+class Chunk(ChunkDraft):
+    id: int
+    doc_id: str
+
+
+class StageHit(BaseModel):
+    chunk_id: int
+    rank: int
+    score: float
+
+
+class RetrievalConfig(BaseModel):
+    use_bm25: bool = True
+    use_dense: bool = True
+    fusion: Literal["rrf", "none"] = "rrf"
+    rerank: bool = True
+    expand_siblings: bool = True
+    candidate_k: int = Field(30, ge=1, le=200)
+    rerank_k: int = Field(20, ge=1, le=200)
+    final_k: int = Field(5, ge=1, le=50)
+    rrf_k: int = Field(60, ge=1)
+
+
+class RetrievalTrace(BaseModel):
+    bm25: list[StageHit] = []
+    dense: list[StageHit] = []
+    fused: list[StageHit] = []
+    reranked: list[StageHit] = []
+
+
+class RetrievedChunk(BaseModel):
+    chunk: Chunk
+    score: float
+    context: str
+    sibling_ids: list[int]
+
+
+class RetrievalResult(BaseModel):
+    chunks: list[RetrievedChunk]
+    trace: RetrievalTrace
