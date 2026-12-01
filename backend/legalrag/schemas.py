@@ -94,3 +94,57 @@ class EvalRun(BaseModel):
     git_sha: str | None
     metrics: dict
     created_at: str
+
+
+class Source(BaseModel):
+    n: int
+    chunk_id: int
+    doc_id: str
+    section_path: str
+    clause_ref: str | None
+    page_start: int
+    page_end: int
+    bboxes: list[PageBoxes]
+
+
+Verdict = Literal[
+    "supported", "partially_supported", "unsupported", "uncited", "invalid_citation", "unverified"
+]
+
+
+class Claim(BaseModel):
+    text: str
+    start: int
+    end: int
+    sources: list[int]
+    verdict: Verdict
+    quote: str = ""
+
+
+class Verification(BaseModel):
+    claims: list[Claim]
+    supported: int
+    total: int
+
+
+class Message(BaseModel):
+    id: int
+    chat_id: str
+    role: Literal["user", "assistant"]
+    content: str
+    rewritten_query: str | None
+    sources: list[Source]
+    verification: Verification | None
+    prompt_version: str | None
+    created_at: str
+
+
+class Chat(BaseModel):
+    id: str
+    title: str
+    doc_ids: list[str]
+    created_at: str
+
+
+class ChatDetail(Chat):
+    messages: list[Message]
