@@ -4,16 +4,35 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlparse
 
-from pydantic_settings import BaseSettings
+from pydantic import AliasChoices, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(populate_by_name=True)
+
     data_dir: Path = Path("data")
     embed_model: str = "BAAI/bge-small-en-v1.5"
     rerank_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     max_upload_mb: int = 25
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    # LLM provider (any OpenAI-compatible API: Groq, Gemini, OpenRouter, Ollama, ...)
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: str = Field("", validation_alias=AliasChoices("LLM_API_KEY", "GROQ_API_KEY"))
+    answer_model: str = "llama-3.3-70b-versatile"
+    utility_model: str = "llama-3.1-8b-instant"
+    llm_rpm: int = 30
+    llm_tpm: int = 6000
+    max_answer_tokens: int = 800
+    context_char_budget: int = 12000
+    abstain_threshold: float = -2.0
+
+    @property
+    def llm_is_local(self) -> bool:
+        return urlparse(self.llm_base_url).hostname in {"localhost", "127.0.0.1"}
 
     @property
     def db_path(self) -> Path:

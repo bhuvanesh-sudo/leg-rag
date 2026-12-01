@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import zlib
 
@@ -40,3 +41,42 @@ class OverlapReranker:
     def score(self, query: str, texts: list[str]) -> list[float]:
         q = set(_tokens(query))
         return [float(len(q & set(_tokens(t)))) for t in texts]
+
+
+class FakeLLM:
+    """Scripted LLM: `responder(messages, model)` returns the reply text."""
+
+    def __init__(self, responder, fail_with=None):
+        self.responder = responder
+        self.fail_with = fail_with
+        self.calls: list[tuple[str, list[dict], bool]] = []
+
+    def complete(self, messages, *, model, max_tokens, json_mode=False, temperature=0.0):
+        self.calls.append((model, messages, json_mode))
+        if self.fail_with:
+            raise self.fail_with
+        return self.responder(messages, model)
+
+    def stream(self, messages, *, model, max_tokens, temperature=0.1):
+        self.calls.append((model, messages, False))
+        if self.fail_with:
+            raise self.fail_with
+        text = self.responder(messages, model)
+        for i in range(0, len(text), 3):
+            yield text[i : i + 3]
+
+
+def scripted(
+    answer="Either party may terminate for any reason [1].",
+    verdict="supported",
+    quote="Either party may terminate this Agreement for any reason",
+):
+    def respond(messages, model):
+        system = messages[0]["content"]
+        if "standalone question" in system:
+            return "Can Northwind terminate for convenience?"
+        if '"results"' in system:
+            return json.dumps({"results": [{"id": 0, "verdict": verdict, "quote": quote}]})
+        return answer
+
+    return respond
