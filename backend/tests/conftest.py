@@ -144,8 +144,13 @@ def client(tmp_path):
 
     from legalrag.api.app import create_app
     from legalrag.config import Settings
-    from tests.fakes import HashEmbedder, OverlapReranker
+    from tests.fakes import FakeLLM, HashEmbedder, OverlapReranker, scripted
 
-    app = create_app(Settings(data_dir=tmp_path), HashEmbedder(), OverlapReranker())
+    app = create_app(
+        Settings(data_dir=tmp_path, abstain_threshold=0.0),
+        HashEmbedder(),
+        OverlapReranker(),
+        FakeLLM(scripted()),
+    )
     with TestClient(app) as c:
         yield c

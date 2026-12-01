@@ -45,9 +45,65 @@ are skipped and listed in the document's `warnings`.
 
 ```bash
 python -m pytest            # fast suite: fake models, no downloads
-python -m pytest -m slow    # end-to-end with the real models (downloads them)
+python -m pytest -m slow    # real models; the LLM test also needs GROQ_API_KEY
 python -m ruff check .
 ```
+
+## Answers and chat
+
+Answers are written by an LLM from the retrieved clauses, cite them as `[1]`, `[2]`…, and every
+claim is checked against the clause it cites.
+
+### Choosing the LLM provider
+
+Any OpenAI-compatible API works. Groq is the default; set your key and go:
+
+```powershell
+$env:GROQ_API_KEY = "gsk_..."      # or LLM_API_KEY
+```
+
+| Provider | `LLM_BASE_URL` | Key needed |
+|---|---|---|
+| Groq (default) | `https://api.groq.com/openai/v1` | yes |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | yes |
+| OpenRouter | `https://openrouter.ai/api/v1` | yes |
+| Ollama (local) | `http://localhost:11434/v1` | no |
+
+Set `ANSWER_MODEL` and `UTILITY_MODEL` to model names the provider offers. Other settings:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ANSWER_MODEL` | `llama-3.3-70b-versatile` | Writes answers |
+| `UTILITY_MODEL` | `llama-3.1-8b-instant` | Rewrites follow-ups, checks claims |
+| `LLM_RPM` / `LLM_TPM` | `30` / `6000` | Requests / tokens per minute the client stays under, per model |
+| `MAX_ANSWER_TOKENS` | `800` | Longest answer |
+| `CONTEXT_CHAR_BUDGET` | `12000` | Most clause text sent with a question |
+| `ABSTAIN_THRESHOLD` | `-2.0` | Below this rerank score the answer is "Not found in this document." |
+
+The server refuses to start without a key unless `LLM_BASE_URL` points at localhost.
+
+### Asking a question
+
+```powershell
+curl.exe -X POST http://localhost:8000/chats -H "Content-Type: application/json" -d '{\"doc_ids\": [\"3f2a9c1b7d4e\"]}'
+# -> {"id": "a1b2c3d4e5f6", "title": "New chat", ...}
+
+curl.exe -N -X POST http://localhost:8000/chats/a1b2c3d4e5f6/messages -H "Content-Type: application/json" -d '{\"question\": \"Can either party terminate early?\"}'
+```
+
+The answer streams as Server-Sent Events, in this order:
+
+```text
+event: token          data: {"text": "Yes. Either party may"}        (many of these)
+event: sources        data: {"sources": [{"n": 1, "chunk_id": 12, "section_path": "ARTICLE 11 … › 11.2 …", "page_start": 2, "bboxes": [...]}]}
+event: verification   data: {"claims": [{"text": "…", "sources": [1], "verdict": "supported", "quote": "…"}], "supported": 2, "total": 2}
+event: done           data: {"result": {...}, "message_id": 42}
+```
+
+If something fails you get one `event: error` with `{"code", "message"}` as the last event, possibly
+after some `token` events (discard that partial text), and nothing is saved. Codes: `rate_limited`,
+`provider_error`, `bad_response`, `timeout`, `internal_error`. Claim verdicts: `supported`, `partially_supported`, `unsupported`, `uncited`,
+`invalid_citation`, `unverified` (the checker could not run).
 
 ## Evaluation
 
@@ -101,3 +157,8 @@ setups, for example `{"use_dense": false, "fusion": "none", "rerank": false}` fo
 | DELETE | `/documents/{id}`            | Remove the document, its chunks and file  |
 | POST   | `/documents/{id}/reindex`    | Parse and index again                     |
 | POST   | `/search`                    | Run the retrieval pipeline                |
+| POST   | `/chats`                     | Start a chat over one or more documents   |
+| GET    | `/chats`, `/chats/{id}`      | List chats / one chat with its messages   |
+| DELETE | `/chats/{id}`                | Delete a chat                             |
+| POST   | `/chats/{id}/messages`       | Ask a question (streamed answer)          |
+| GET    | `/eval/runs`, `/eval/runs/{id}` | Stored evaluation runs                 |

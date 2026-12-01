@@ -8,7 +8,7 @@ from legalrag.config import Settings
 from legalrag.db import Database, migrate
 from legalrag.documents import set_status
 from legalrag.ingest.jobs import create_document
-from tests.fakes import HashEmbedder, OverlapReranker
+from tests.fakes import FakeLLM, HashEmbedder, OverlapReranker, scripted
 
 
 def upload(client, path, name="msa.pdf"):
@@ -42,7 +42,7 @@ def test_upload_rejects_bad_files(client, data, status, code):
 
 
 def test_upload_rejects_oversize(tmp_path):
-    app = create_app(Settings(data_dir=tmp_path, max_upload_mb=1), HashEmbedder(), OverlapReranker())
+    app = create_app(Settings(data_dir=tmp_path, max_upload_mb=1), HashEmbedder(), OverlapReranker(), FakeLLM(scripted()))
     with TestClient(app) as c:
         data = b"%PDF-" + b"0" * (2 << 20)
         r = c.post("/documents", files={"file": ("x.pdf", data, "application/pdf")})
@@ -79,7 +79,7 @@ def test_startup_recovers_interrupted(tmp_path, contract_pdf):
     doc, _ = create_document(db, s, "m.pdf", contract_pdf.read_bytes())
     with db.session() as c:
         set_status(c, doc.id, "parsing")
-    with TestClient(create_app(s, HashEmbedder(), OverlapReranker())) as c:
+    with TestClient(create_app(s, HashEmbedder(), OverlapReranker(), FakeLLM(scripted()))) as c:
         got = c.get(f"/documents/{doc.id}").json()
     assert got["error"] == "Interrupted by a server restart. Re-index to retry."
 
