@@ -7,7 +7,7 @@ from legalrag.db import Database, migrate
 
 def test_migrate_creates_tables_and_is_idempotent(tmp_path):
     db = Database(tmp_path / "t.db")
-    assert migrate(db) == ["001_core", "002_eval_runs", "003_chats"]
+    assert migrate(db) == ["001_core", "002_eval_runs", "003_chats", "004_analysis"]
     assert migrate(db) == []
     with db.session() as c:
         names = {r["name"] for r in c.execute("select name from sqlite_master")}

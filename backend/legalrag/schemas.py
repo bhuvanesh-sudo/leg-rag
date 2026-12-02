@@ -149,3 +149,85 @@ class Chat(BaseModel):
 
 class ChatDetail(Chat):
     messages: list[Message]
+
+
+AnalysisStatus = Literal["running", "ready", "failed"]
+
+
+class AnalysisState(BaseModel):
+    kind: str
+    status: AnalysisStatus
+    error: str | None
+    result: dict | None
+    prompt_version: str
+    updated_at: str
+
+
+Severity = Literal["HIGH", "MEDIUM", "LOW"]
+
+
+class RiskFinding(BaseModel):
+    id: int
+    clause_type: str
+    severity: Severity
+    explanation: str
+    quote: str | None
+    chunk_id: int
+    section_path: str
+    clause_ref: str | None
+    page_start: int
+    page_end: int
+    bboxes: list[PageBoxes]
+
+
+class RiskReport(BaseModel):
+    doc_id: str
+    findings: list[RiskFinding]
+    counts: dict[str, int]
+    chunks_scanned: int
+    candidates: int
+
+
+class WorryItem(BaseModel):
+    priority: int
+    title: str
+    why: str
+    ask: str
+    finding_ids: list[int]
+
+
+class WorryReport(BaseModel):
+    doc_id: str
+    summary: str
+    items: list[WorryItem]
+
+
+class CompareSource(BaseModel):
+    n: int
+    chunk_id: int
+    section_path: str
+    clause_ref: str | None
+    page_start: int
+    bboxes: list[PageBoxes]
+
+
+class CompareDifference(BaseModel):
+    change: str
+    favours: Literal["a", "b", "neutral"]
+    a: list[int]
+    b: list[int]
+
+
+class CompareAspect(BaseModel):
+    aspect: str
+    label: str
+    summary: str
+    differences: list[CompareDifference]
+    sources_a: list[CompareSource]
+    sources_b: list[CompareSource]
+
+
+class CompareReport(BaseModel):
+    doc_a: str
+    doc_b: str
+    aspects: list[CompareAspect]

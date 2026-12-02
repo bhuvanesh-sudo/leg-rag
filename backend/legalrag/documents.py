@@ -156,3 +156,8 @@ def get_group(conn: sqlite3.Connection, doc_id: str, parent_group: int) -> list[
         [doc_id, parent_group],
     )
     return [_chunk(r) for r in rows]
+
+
+def list_chunks(conn: sqlite3.Connection, doc_id: str) -> list[Chunk]:
+    rows = conn.execute("SELECT * FROM chunks WHERE doc_id = ? ORDER BY ord", [doc_id])
+    return [_chunk(r) for r in rows]
