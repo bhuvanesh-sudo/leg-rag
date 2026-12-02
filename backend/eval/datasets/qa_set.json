@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "supply-01",
+      "doc": "supply_agreement.pdf",
+      "question": "How long does this agreement last, and does it renew?",
+      "reference_answer": "It runs for ten years and renews automatically for further ten-year terms.",
+      "gold_quotes": [
+        "This agreement is for a term of ten (10) years.",
+        "This agreement will be automatically renewed at the end of every ten (10) year term"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-02",
+      "doc": "supply_agreement.pdf",
+      "question": "How much notice do we need to give to end the agreement if nobody has broken it?",
+      "reference_answer": "Six months' notice, when ending it for any reason other than a breach.",
+      "gold_quotes": [
+        "A six (6) months notice must be given by either party of their intention to terminate relations due to any reason other than breach of this agreement."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-03",
+      "doc": "supply_agreement.pdf",
+      "question": "When does the customer have to pay for an order?",
+      "reference_answer": "Half when the order is placed and the other half before the goods leave the manufacturer's warehouse, unless other terms are agreed in writing.",
+      "gold_quotes": [
+        "50% of the Total Order Cost must be paid on placement of the customer's order.",
+        "The remaining 50% of the total order cost must be paid prior to the goods leaving the warehouse of the manufacturer."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-04",
+      "doc": "supply_agreement.pdf",
+      "question": "What can the customer do if products arrive defective?",
+      "reference_answer": "Inspect them on arrival and reject defective ones by notifying the manufacturer within seven days, then either destroy them for credit or return them under an RMA number; products not rejected in time count as accepted.",
+      "gold_quotes": [
+        "may reject any defective Product, provided that the Customer shall within seven (7) days after receipt of such alleged defective Product, notify the Manufacturer of its rejection",
+        "Products not rejected within the foregoing time periods shall be deemed accepted by the Customer."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-05",
+      "doc": "supply_agreement.pdf",
+      "question": "Who pays for shipping and insurance?",
+      "reference_answer": "The customer pays all freight, insurance and other shipping costs; goods are delivered Ex Works.",
+      "gold_quotes": [
+        "All freight, insurance, and other shipping expenses shall be paid by the Customer."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-06",
+      "doc": "supply_agreement.pdf",
+      "question": "How long does a party have to fix a breach before the other side can act?",
+      "reference_answer": "21 days from being notified of the breach, if the breach can be fixed.",
+      "gold_quotes": [
+        "the breaching party has 21 days from the date of notification of its breach to rectify."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-07",
+      "doc": "supply_agreement.pdf",
+      "question": "Where would a dispute be decided, and which country's law applies?",
+      "reference_answer": "Disputes go to ICC arbitration in Switzerland, in English, and the agreement is governed by English law.",
+      "gold_quotes": [
+        "shall be decided by Arbitration by the Arbitration Committee of the International Chamber of Commerce located in Switzerland.",
+        "This agreement shall be governed by the Laws of England"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-08",
+      "doc": "supply_agreement.pdf",
+      "question": "Can the manufacturer sell these products to someone else?",
+      "reference_answer": "No, not without the customer's prior written consent; the customer is the exclusive agent.",
+      "gold_quotes": [
+        "The Manufacturer covenants not to sell any product listed in this agreement, or product name (as listed in schedule A of this agreement) to any other party without prior written consent of the Customer."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "supply-09",
+      "doc": "supply_agreement.pdf",
+      "question": "Is there a cap on how much either side can be liable for?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "supply-10",
+      "doc": "supply_agreement.pdf",
+      "question": "What interest is charged if the customer pays late?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "web-01",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "How much does hosting cost each month, and when is it due?",
+      "reference_answer": "$450 a month, due by the 5th day of each month.",
+      "gold_quotes": [
+        "The Customer is responsible for paying i-on the recurring monthly fee in the amount of $450.",
+        "The Customer is responsible for paying the recurring monthly fees by the 5th day of each month"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-02",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "What happens if we pay late?",
+      "reference_answer": "Late payment can lead to the hosting being interrupted or discontinued.",
+      "gold_quotes": [
+        "failure to pay such fees in a timely manner will result in the interruption or discontinuation of services for the Hosted Site."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-03",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "Can either side end the contract without giving a reason?",
+      "reference_answer": "Yes, either party can terminate without cause on 30 days' written notice; amounts owed must still be paid.",
+      "gold_quotes": [
+        "Either party may terminate this Agreement without cause at any time effective upon thirty (30) days' written notice."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-04",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "How long is the first term, and how do renewals work?",
+      "reference_answer": "Six months from April 1, 1999, then automatic one-month renewals unless either side gives notice at least 15 days before the end of a term.",
+      "gold_quotes": [
+        "shall continue for a period of six (6) months",
+        "This Agreement shall automatically be renewed for one (1) or more one (1) month periods",
+        "which notice must be given not less than fifteen (15) days before the end of the respective initial or renewal term."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-05",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "What is the most the host would have to pay us if something goes wrong?",
+      "reference_answer": "One month's fees plus any unused prepaid fees, and nothing for lost profits or consequential damages.",
+      "gold_quotes": [
+        "shall be limited to one (1) month's fees and the remaining portion of any prepaid fees.",
+        "i-on will not be liable under any circumstances for any lost profits or other consequential damages"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-06",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "Who is responsible if our website data is lost?",
+      "reference_answer": "The customer accepts that data loss can happen and holds the host harmless, as long as the host took the reasonable backup steps in the agreement.",
+      "gold_quotes": [
+        "agrees to hold i-on harmless for any such data loss for the Hosted Site, provided that i-on maintains reasonable steps as described in this Agreement to protect against such data loss."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-07",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "How much storage and how many email accounts do we get?",
+      "reference_answer": "Up to 150 MB of mirrored storage and up to 10 POP3 mailboxes.",
+      "gold_quotes": [
+        "up to 150 MB of mirrored computer storage on the Hosting Computer",
+        "up to 10 mailboxes accessible via the POP3 mail protocol"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-08",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "Which state's law applies to this contract?",
+      "reference_answer": "Florida law.",
+      "gold_quotes": [
+        "shall be governed by the laws and judicial decisions of the State of Florida"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "web-09",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "Does the host have to keep our business information confidential?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "web-10",
+      "doc": "web_hosting_agreement.pdf",
+      "question": "Does the host guarantee how fast our web pages will load?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "msa-01",
+      "doc": "master_services_agreement.pdf",
+      "question": "Who owns the work the contractor produces for us?",
+      "reference_answer": "The company owns the work product, but only for work covered by invoices it has paid; the contractor keeps its own pre-existing tools and know-how and gives the company a licence to use any it includes.",
+      "gold_quotes": [
+        "are the property of Company to the extent that such Works were created by Contractor for Company over a time period for which Company has been invoiced and said invoice has been paid."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-02",
+      "doc": "master_services_agreement.pdf",
+      "question": "Can we end the agreement without giving a reason?",
+      "reference_answer": "Yes, with 15 days' notice, but only when no statement of work is still unfinished.",
+      "gold_quotes": [
+        "At any time that there is no uncompleted Statement of Work outstanding, either party may terminate this Agreement for any or no reason upon fifteen (15) days advance notice to the other."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-03",
+      "doc": "master_services_agreement.pdf",
+      "question": "Can the contractor raise its rates?",
+      "reference_answer": "Yes, with 30 days' notice.",
+      "gold_quotes": [
+        "Contractor reserves the right to change rates with 30 days notice to Company."
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-04",
+      "doc": "master_services_agreement.pdf",
+      "question": "What is the most the contractor would have to pay if its work causes a problem?",
+      "reference_answer": "Its liability is capped at the fees paid for those services, and neither side is liable for lost profits or indirect damages.",
+      "gold_quotes": [
+        "SHALL BE LIMITED TO THE AMOUNT OF FEES PAID TO CONTRACTOR FOR THE PERFORMANCE OF SUCH SERVICES.",
+        "NEITHER PARTY SHALL HAVE ANY LIABILITY TO THE OTHER PARTY FOR ANY LOST PROFITS"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-05",
+      "doc": "master_services_agreement.pdf",
+      "question": "Who pays sales tax on the contractor's fees?",
+      "reference_answer": "The company pays sales, use and similar taxes on the fees.",
+      "gold_quotes": [
+        "payment of which shall be the sole responsibility of Company"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-06",
+      "doc": "master_services_agreement.pdf",
+      "question": "Can we hire the contractor's staff who worked on our project?",
+      "reference_answer": "Not during the agreement or for one year after it ends without the contractor's written consent, which can't be unreasonably refused.",
+      "gold_quotes": [
+        "Neither party shall, during the term of this Agreement and for one (1) year after its termination, solicit for hire as an employee, consultant or otherwise any of the other party's personnel who have had direct involvement with the Services"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-07",
+      "doc": "master_services_agreement.pdf",
+      "question": "What insurance does the contractor have to carry?",
+      "reference_answer": "Workers' compensation as required by law, plus general liability and professional errors-and-omissions cover of at least $1,000,000 each.",
+      "gold_quotes": [
+        "comprehensive general liability insurance with coverage of at least one million dollars ($1,000,000)",
+        "professional errors and omissions insurance for bodily injury, property damage or other losses with coverage of at least one million dollars ($1,000,000)"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-08",
+      "doc": "master_services_agreement.pdf",
+      "question": "How are disputes resolved, and which law applies?",
+      "reference_answer": "Binding arbitration under the rules of U.S. Arbitration & Mediation, with Arizona law governing.",
+      "gold_quotes": [
+        "resolved by binding arbitration pursuant to the Arbitration Rules of U.S. Arbitration & Mediation",
+        "This Agreement shall be governed by and construed in accordance with the laws of the Arizona"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "msa-09",
+      "doc": "master_services_agreement.pdf",
+      "question": "Is there a late fee if we pay the contractor's invoices late?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "msa-10",
+      "doc": "master_services_agreement.pdf",
+      "question": "How many hours per week must the contractor's team work on our project?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "nc-01",
+      "doc": "non_compete_agreement.pdf",
+      "question": "How long are the sellers barred from competing?",
+      "reference_answer": "From the effective date until two years after the closing date.",
+      "gold_quotes": [
+        "Each Seller agrees that for a period commencing on the Effective Date and ending two years after the Closing Date"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-02",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Where does the ban on competing apply?",
+      "reference_answer": "Anywhere in the world except India.",
+      "gold_quotes": [
+        "anywhere in the world, excluding India"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-03",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Can the sellers still own shares in a competitor?",
+      "reference_answer": "Yes, as passive investors holding no more than 5% of a class of publicly traded securities.",
+      "gold_quotes": [
+        "from owning, as a passive investor, not more than five (5%) percent collectively and in the aggregate of any class of outstanding publicly traded securities of any Person so engaged"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-04",
+      "doc": "non_compete_agreement.pdf",
+      "question": "For how long can't the sellers recruit the business's employees, and are there exceptions?",
+      "reference_answer": "Until three years after closing; they may still approach former employees let go at least six months earlier, and use general job ads, but may not hire through those ads during that period.",
+      "gold_quotes": [
+        "ending three years after the Closing Date (the \"Non-Solicit Period\")",
+        "whose employment was terminated by Buyer or the Company (including their respective subsidiaries) at least six months prior to such initial solicitation by such Seller"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-05",
+      "doc": "non_compete_agreement.pdf",
+      "question": "What do the sellers have to keep confidential?",
+      "reference_answer": "Any information about the buyer, the company and its subsidiaries, unless it is public or lawfully obtained later from a free source.",
+      "gold_quotes": [
+        "in confidence any and all information, whether written or oral, concerning Buyer, the Company and the Company Subsidiaries"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-06",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Which law governs, and where can lawsuits be filed?",
+      "reference_answer": "Pennsylvania law; suits go to the federal or Pennsylvania courts in Philadelphia.",
+      "gold_quotes": [
+        "THE INTERNAL LAWS OF THE COMMONWEALTH OF PENNSYLVANIA",
+        "LOCATED IN THE CITY OF PHILADELPHIA AND COUNTY OF PHILADELPHIA"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-07",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Would a dispute be decided by a jury?",
+      "reference_answer": "No, every party waives the right to a jury trial.",
+      "gold_quotes": [
+        "IRREVOCABLY AND UNCONDITIONALLY WAIVES ANY RIGHT IT MAY HAVE TO A TRIAL BY JURY"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-08",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Who pays the legal costs if someone sues to enforce this agreement?",
+      "reference_answer": "The winning side recovers its reasonable attorneys' fees and costs from the other side.",
+      "gold_quotes": [
+        "the prevailing party in such action or proceeding shall be entitled to recover from the other party the reasonable attorneys' fees, costs and expenses"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "nc-09",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Can the sellers end this agreement early by giving notice?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    },
+    {
+      "id": "nc-10",
+      "doc": "non_compete_agreement.pdf",
+      "question": "Do the sellers have to hand over a list of their customers to the buyer?",
+      "reference_answer": "Not found in this document.",
+      "gold_quotes": [],
+      "answerable": false
+    }
+  ]
+}
