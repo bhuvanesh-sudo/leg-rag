@@ -54,7 +54,13 @@ def match_quote(quote: str, texts: list[str]) -> str | None:
     return None
 
 
-def _ask(batch: list[tuple[int, Claim]], source_texts: dict[int, str], llm: LLM, model: str):
+def _ask(
+    batch: list[tuple[int, Claim]],
+    source_texts: dict[int, str],
+    llm: LLM,
+    model: str,
+    errors: list[str] | None,
+):
     cited = sorted({n for _, claim in batch for n in claim.sources})
     sources_block = "\n\n".join(
         f'<source n="{n}">\n{source_texts.get(n, "")}\n</source>' for n in cited
@@ -69,9 +75,13 @@ def _ask(batch: list[tuple[int, Claim]], source_texts: dict[int, str], llm: LLM,
     ]
     allowed = {cid for cid, _ in batch}
     try:
-        raw = llm.complete(messages, model=model, max_tokens=600, json_mode=True)
+        raw = llm.complete(messages, model=model, max_tokens=1200, json_mode=True)
         results = json.loads(raw)["results"]
-    except (LLMError, ValueError, KeyError, TypeError):
+    except LLMError as exc:
+        if errors is not None:
+            errors.append(exc.code)
+        return {}
+    except (ValueError, KeyError, TypeError):
         return {}
     out: dict[int, tuple[str, str]] = {}
     for item in results if isinstance(results, list) else []:
@@ -84,12 +94,19 @@ def _ask(batch: list[tuple[int, Claim]], source_texts: dict[int, str], llm: LLM,
 
 
 def verify_claims(
-    claims: list[Claim], source_texts: dict[int, str], llm: LLM, model: str
+    claims: list[Claim],
+    source_texts: dict[int, str],
+    llm: LLM,
+    model: str,
+    errors: list[str] | None = None,
 ) -> list[Claim]:
+    """Check unverified claims. Provider error codes are appended to `errors` when given."""
     pending = [(i, c) for i, c in enumerate(claims) if c.verdict == "unverified"]
     verdicts: dict[int, tuple[str, str]] = {}
     for start in range(0, len(pending), BATCH_SIZE):
-        verdicts.update(_ask(pending[start : start + BATCH_SIZE], source_texts, llm, model))
+        verdicts.update(
+            _ask(pending[start : start + BATCH_SIZE], source_texts, llm, model, errors)
+        )
     out: list[Claim] = []
     for i, claim in enumerate(claims):
         if i not in verdicts:

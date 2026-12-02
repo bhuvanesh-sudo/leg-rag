@@ -136,7 +136,7 @@ def test_settings_accept_groq_api_key_alias(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     monkeypatch.setenv("GROQ_API_KEY", "g")
     s = Settings()
-    assert s.llm_api_key == "g" and s.answer_model == "llama-3.3-70b-versatile"
+    assert s.llm_api_key == "g" and s.answer_model == "openai/gpt-oss-120b"
     assert not s.llm_is_local
     assert Settings(llm_base_url="http://localhost:11434/v1").llm_is_local
 
@@ -223,3 +223,27 @@ def test_complete_non_string_content_is_bad_response():
     with pytest.raises(LLMError) as e:
         llm.complete(Q, model="m", max_tokens=5)
     assert e.value.code == "bad_response"
+
+
+def test_defaults_are_current_groq_models(monkeypatch):
+    for k in ("ANSWER_MODEL", "UTILITY_MODEL", "LLM_TPM", "LLM_REASONING_EFFORT", "MAX_ANSWER_TOKENS"):
+        monkeypatch.delenv(k, raising=False)
+    s = Settings()
+    assert (s.answer_model, s.utility_model) == ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
+    assert (s.llm_tpm, s.llm_reasoning_effort, s.max_answer_tokens) == (8000, "low", 1500)
+
+
+def test_reasoning_effort_sent_only_when_set():
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "x"}}]})
+
+    OpenAICompatLLM(
+        "https://x/v1", "k", RateLimiter(100, 10**6), transport(handler), reasoning_effort="low"
+    ).complete(Q, model="m", max_tokens=5)
+    OpenAICompatLLM("https://x/v1", "k", RateLimiter(100, 10**6), transport(handler)).complete(
+        Q, model="m", max_tokens=5
+    )
+    assert seen[0]["reasoning_effort"] == "low" and "reasoning_effort" not in seen[1]

@@ -39,6 +39,7 @@ def _build_llm(settings: Settings) -> LLM:
         settings.llm_base_url,
         settings.llm_api_key,
         RateLimiter(settings.llm_rpm, settings.llm_tpm),
+        reasoning_effort=settings.llm_reasoning_effort,
     )
 
 

@@ -22,11 +22,12 @@ class Settings(BaseSettings):
     # LLM provider (any OpenAI-compatible API: Groq, Gemini, OpenRouter, Ollama, ...)
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_api_key: str = Field("", validation_alias=AliasChoices("LLM_API_KEY", "GROQ_API_KEY"))
-    answer_model: str = "llama-3.3-70b-versatile"
-    utility_model: str = "llama-3.1-8b-instant"
+    answer_model: str = "openai/gpt-oss-120b"
+    utility_model: str = "openai/gpt-oss-20b"
     llm_rpm: int = 30
-    llm_tpm: int = 6000
-    max_answer_tokens: int = 800
+    llm_tpm: int = 8000
+    max_answer_tokens: int = 1500
+    llm_reasoning_effort: str = "low"  # sent as reasoning_effort; empty to omit
     context_char_budget: int = 12000
     abstain_threshold: float = -2.0
 

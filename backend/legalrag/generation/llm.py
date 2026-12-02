@@ -87,7 +87,9 @@ class OpenAICompatLLM:
         client: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
         timeout: float = 60.0,
+        reasoning_effort: str = "",
     ):
+        self.reasoning_effort = reasoning_effort
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.headers = {"Content-Type": "application/json"}
         if api_key:
@@ -147,6 +149,8 @@ class OpenAICompatLLM:
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         for attempt in range(MAX_ATTEMPTS):
             self.limiter.acquire(self._budget(messages, max_tokens), key=model)
             try:
@@ -181,6 +185,8 @@ class OpenAICompatLLM:
             "temperature": temperature,
             "stream": True,
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         for attempt in range(MAX_ATTEMPTS):
             self.limiter.acquire(self._budget(messages, max_tokens), key=model)
             try:

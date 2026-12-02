@@ -111,3 +111,10 @@ def test_stored_quote_is_the_contract_text():
     out = verify_claims(c, SRC, FakeLLM(responder([{"id": 0, "verdict": "supported", "quote": quote}])), "s")
     assert out[0].verdict == "supported"
     assert out[0].quote in SRC[1] and "Agreement" in out[0].quote
+
+
+def test_rate_limit_is_reported_to_caller():
+    errors = []
+    llm = FakeLLM(lambda m, model: "", fail_with=LLMError("rate_limited", "limit"))
+    out = verify_claims(claims(), SRC, llm, "small", errors=errors)
+    assert errors == ["rate_limited"] and out[0].verdict == "unverified"
