@@ -24,8 +24,10 @@ def build_sources(
     texts: dict[int, str] = {}
     remaining = budget
     for i, hit in enumerate(result.chunks):
+        covers = [hit.chunk.id]
         if hit.context and len(hit.context) <= remaining:
             text = hit.context
+            covers += hit.sibling_ids
         elif len(hit.chunk.text) <= remaining:
             text = hit.chunk.text
         elif i == 0:
@@ -44,6 +46,7 @@ def build_sources(
                 page_start=c.page_start,
                 page_end=c.page_end,
                 bboxes=c.bboxes,
+                covers=covers,
             )
         )
         texts[n] = text

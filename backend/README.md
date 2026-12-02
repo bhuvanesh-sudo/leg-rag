@@ -69,14 +69,15 @@ $env:GROQ_API_KEY = "gsk_..."      # or LLM_API_KEY
 | OpenRouter | `https://openrouter.ai/api/v1` | yes |
 | Ollama (local) | `http://localhost:11434/v1` | no |
 
-Set `ANSWER_MODEL` and `UTILITY_MODEL` to model names the provider offers. Other settings:
+Set `ANSWER_MODEL` and `UTILITY_MODEL` to model names the provider offers. The defaults are Groq's gpt-oss models; Groq retired the Llama 3.x models on 16 August 2026. On Groq's free tier each gpt-oss model allows about 30 requests and 8,000 tokens a minute and 200,000 tokens a day. Other settings:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ANSWER_MODEL` | `llama-3.3-70b-versatile` | Writes answers |
-| `UTILITY_MODEL` | `llama-3.1-8b-instant` | Rewrites follow-ups, checks claims |
-| `LLM_RPM` / `LLM_TPM` | `30` / `6000` | Requests / tokens per minute the client stays under, per model |
-| `MAX_ANSWER_TOKENS` | `800` | Longest answer |
+| `ANSWER_MODEL` | `openai/gpt-oss-120b` | Writes answers |
+| `UTILITY_MODEL` | `openai/gpt-oss-20b` | Rewrites follow-ups, checks claims |
+| `LLM_REASONING_EFFORT` | `low` | Sent as `reasoning_effort` to reasoning models; set it empty for providers that reject the field |
+| `LLM_RPM` / `LLM_TPM` | `30` / `8000` | Requests / tokens per minute the client stays under, per model |
+| `MAX_ANSWER_TOKENS` | `1500` | Longest answer, including the model's reasoning |
 | `CONTEXT_CHAR_BUDGET` | `12000` | Most clause text sent with a question |
 | `ABSTAIN_THRESHOLD` | `-2.0` | Below this rerank score the answer is "Not found in this document." |
 
@@ -129,6 +130,40 @@ A chunk counts as a correct hit when it overlaps a lawyer-marked answer. Metrics
 - **recall@k**: share of those chunks found in the top k results.
 - **MRR**: 1 / rank of the first correct result.
 - **nDCG@5**: how well the top 5 are ordered.
+
+### Whole-answer evaluation
+
+Two more commands measure the answering system, not just search:
+
+```bash
+python -m eval.run sweep        # picks ABSTAIN_THRESHOLD from search scores; uses no LLM tokens
+python -m eval.run e2e          # real answers for 40 hand-written + 40 CUAD questions
+python -m eval.run e2e --qa-only          # only the hand-written questions
+python -m eval.run e2e --cuad 10 --fresh  # 10 CUAD questions, discard saved progress
+```
+
+`sweep` scores every hand-written question and every question of the 50-contract CUAD sample by
+its top rerank score, and reports which threshold best separates "answer" from "Not found in this
+document." It picks the threshold with the best *balanced* accuracy, so the many unanswerable CUAD
+questions cannot push it too high. Set `ABSTAIN_THRESHOLD` to the value it recommends.
+
+`e2e` uses four sample contracts in `samples/` and the questions in
+`eval/datasets/qa_set.json` (10 per contract, each with a reference answer and the exact clause
+text that answers it; 2 per contract are deliberately not answered by the contract). It reports:
+
+- **Faithfulness**: share of answer claims the verifier found supported by their cited clause.
+- **Citation precision / recall**: whether cited sources contain the right clause, and how much of
+  it they cover.
+- **Abstention accuracy**: answered when the contract has the answer, declined when it does not.
+- **Answer correctness**: graded by the utility model against the reference answers.
+- **Verifier sanity check**: share of deliberately falsified claims the verifier catches.
+
+Groq's free tier allows about 200,000 tokens a day per model, roughly 40 answers. When either
+model's daily limit is reached, or the provider fails three times in a row, `e2e` stops with exit
+code 3 and keeps its progress; run the same command again later to continue. Questions that failed
+are retried on the next run. Progress is kept per configuration (models, prompts, threshold,
+question set, sample files), so changing any of them starts a separate run. Exit code 1 means no
+question could be answered at all (check your key and `LLM_BASE_URL`).
 
 ## Example
 

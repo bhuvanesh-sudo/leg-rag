@@ -105,6 +105,7 @@ class Source(BaseModel):
     page_start: int
     page_end: int
     bboxes: list[PageBoxes]
+    covers: list[int] = []  # chunk ids whose text was shown for this source (chunk + siblings)
 
 
 Verdict = Literal[

@@ -38,6 +38,8 @@ class AnswerResult:
     sources: list[Source]
     trace: dict
     verification: Verification
+    source_texts: dict[str, str]
+    verify_errors: list[str]
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -68,12 +70,15 @@ def answer_events(
 
     if _should_abstain(result, s.abstain_threshold):
         closest = RetrievalResult(chunks=result.chunks[:CLOSEST_ON_ABSTAIN], trace=result.trace)
-        sources, _, _ = build_sources(closest, s.context_char_budget)
+        sources, _, closest_texts = build_sources(closest, s.context_char_budget)
         verification = summarize([])
         yield "token", {"text": NOT_FOUND}
         yield "sources", {"sources": [x.model_dump() for x in sources]}
         yield "verification", verification.model_dump()
-        done = AnswerResult(NOT_FOUND, rewritten_query, sources, trace, verification)
+        done = AnswerResult(
+            NOT_FOUND, rewritten_query, sources, trace, verification,
+            {str(n): t for n, t in closest_texts.items()}, [],
+        )
         yield "done", {"result": done.to_dict()}
         return
 
@@ -93,8 +98,14 @@ def answer_events(
     answer = "".join(pieces).strip()
     yield "sources", {"sources": [x.model_dump() for x in sources]}
 
-    claims = verify_claims(split_claims(answer, len(sources)), texts, deps.llm, s.utility_model)
+    verify_errors: list[str] = []
+    claims = verify_claims(
+        split_claims(answer, len(sources)), texts, deps.llm, s.utility_model, verify_errors
+    )
     verification = summarize(claims)
     yield "verification", verification.model_dump()
-    done = AnswerResult(answer, rewritten_query, sources, trace, verification)
+    done = AnswerResult(
+        answer, rewritten_query, sources, trace, verification,
+        {str(n): t for n, t in texts.items()}, verify_errors,
+    )
     yield "done", {"result": done.to_dict()}

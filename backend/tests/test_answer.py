@@ -72,3 +72,19 @@ def test_llm_failure_emits_error_and_saves_nothing(db, ingested, tmp_path):
     names = [e for e, _ in evs]
     assert names[-1] == "error" and "done" not in names
     assert evs[-1][1]["code"] == "rate_limited"
+
+
+def test_done_carries_shown_texts_coverage_and_verify_errors(db, ingested, tmp_path):
+    def respond(messages, model):
+        if '"results"' in messages[0]["content"]:
+            raise LLMError("rate_limited", "limit")
+        return scripted()(messages, model)
+
+    deps = make_deps(tmp_path, FakeLLM(respond), abstain_threshold=0.0)
+    with db.session() as c:
+        evs = list(answer_events(c, "can either party terminate for convenience", [ingested.id], [], deps))
+    result = evs[-1][1]["result"]
+    assert result["verify_errors"] == ["rate_limited"]
+    assert set(result["source_texts"]) == {str(s["n"]) for s in result["sources"]}
+    assert all(s["covers"] and s["chunk_id"] in s["covers"] for s in result["sources"])
+    assert sum(len(t) for t in result["source_texts"].values()) <= deps.settings.context_char_budget
