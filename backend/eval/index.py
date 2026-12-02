@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from eval.datasets.cuad import CuadContract
 from legalrag.db import Database
 from legalrag.documents import insert_document, replace_chunks, set_status
 from legalrag.ingest.chunker import blocks_from_text, chunk_blocks
+from legalrag.ingest.pdf import parse_pdf
 from legalrag.retrieval.embedder import Embedder
 
 
@@ -59,3 +61,22 @@ def build_eval_index(
                 )
             )
     return queries
+
+
+def index_samples(
+    db: Database, docs: list[str], samples_dir: Path, embedder: Embedder
+) -> dict[str, str]:
+    """Ingest sample PDFs through the real PDF pipeline; return file name -> doc id."""
+    ids: dict[str, str] = {}
+    for name in sorted(set(docs)):
+        doc_id = f"sample-{Path(name).stem}"
+        parsed = parse_pdf(Path(samples_dir) / name, ocr=False)
+        drafts = chunk_blocks(parsed.blocks, parsed.body_font_size)
+        embeddings = embedder.embed_documents([d.text for d in drafts])
+        sha = hashlib.sha256(f"{doc_id}:{name}".encode()).hexdigest()
+        with db.session() as conn:
+            insert_document(conn, id=doc_id, filename=name, sha256=sha)
+            replace_chunks(conn, doc_id, drafts, embeddings)
+            set_status(conn, doc_id, "ready", num_pages=parsed.num_pages)
+        ids[name] = doc_id
+    return ids
