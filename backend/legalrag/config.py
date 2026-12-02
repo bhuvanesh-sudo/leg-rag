@@ -9,6 +9,8 @@ from urllib.parse import urlparse
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(populate_by_name=True)
@@ -46,4 +48,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    """Settings for the running app: reads backend/.env if present, else env vars only."""
+    if ENV_FILE.exists():
+        return Settings(_env_file=ENV_FILE)
     return Settings()

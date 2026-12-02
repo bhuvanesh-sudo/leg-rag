@@ -28,7 +28,7 @@ Interactive API docs: http://localhost:8000/docs
 
 ## Configuration
 
-All settings come from environment variables (or a `.env` file you export yourself).
+All settings come from environment variables, or a `backend/.env` file (loaded automatically if present; see `.gitignore`, it's never committed).
 
 | Variable        | Default                                  | Meaning                                  |
 |-----------------|------------------------------------------|------------------------------------------|

@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 
 import httpx
@@ -36,9 +37,9 @@ def test_no_auth_header_without_key():
         seen["auth"] = req.headers.get("authorization")
         return httpx.Response(200, json={"choices": [{"message": {"content": "x"}}]})
 
-    OpenAICompatLLM("http://localhost:11434/v1", "", RateLimiter(100, 10**6), transport(handler)).complete(
-        Q, model="m", max_tokens=5
-    )
+    OpenAICompatLLM(
+        "http://localhost:11434/v1", "", RateLimiter(100, 10**6), transport(handler)
+    ).complete(Q, model="m", max_tokens=5)
     assert seen["auth"] is None
 
 
@@ -49,7 +50,9 @@ def test_stream_parses_sse_chunks():
     )
     body += 'data: {"choices":[{"delta":{}}]}\n\ndata: [DONE]\n\n'
     llm = OpenAICompatLLM(
-        "https://x/v1", "", RateLimiter(100, 10**6),
+        "https://x/v1",
+        "",
+        RateLimiter(100, 10**6),
         transport(lambda r: httpx.Response(200, text=body)),
     )
     assert "".join(llm.stream(Q, model="m", max_tokens=5)) == "Yes, 60 days"
@@ -74,8 +77,11 @@ def test_retries_429_then_succeeds_honouring_retry_after():
 def test_gives_up_after_three_attempts_with_rate_limited_error():
     calls = []
     llm = OpenAICompatLLM(
-        "https://x/v1", "k", RateLimiter(100, 10**6),
-        transport(lambda r: calls.append(1) or httpx.Response(429)), sleep=lambda s: None,
+        "https://x/v1",
+        "k",
+        RateLimiter(100, 10**6),
+        transport(lambda r: calls.append(1) or httpx.Response(429)),
+        sleep=lambda s: None,
     )
     with pytest.raises(LLMError) as e:
         llm.complete(Q, model="m", max_tokens=5)
@@ -85,7 +91,9 @@ def test_gives_up_after_three_attempts_with_rate_limited_error():
 def test_400_is_provider_error_without_retry():
     calls = []
     llm = OpenAICompatLLM(
-        "https://x/v1", "k", RateLimiter(100, 10**6),
+        "https://x/v1",
+        "k",
+        RateLimiter(100, 10**6),
         transport(lambda r: calls.append(1) or httpx.Response(400, text="bad model")),
         sleep=lambda s: None,
     )
@@ -96,8 +104,11 @@ def test_400_is_provider_error_without_retry():
 
 def test_unreadable_body_is_bad_response():
     llm = OpenAICompatLLM(
-        "https://x/v1", "k", RateLimiter(100, 10**6),
-        transport(lambda r: httpx.Response(200, text="<html>")), sleep=lambda s: None,
+        "https://x/v1",
+        "k",
+        RateLimiter(100, 10**6),
+        transport(lambda r: httpx.Response(200, text="<html>")),
+        sleep=lambda s: None,
     )
     with pytest.raises(LLMError) as e:
         llm.complete(Q, model="m", max_tokens=5)
@@ -144,8 +155,12 @@ def test_settings_accept_groq_api_key_alias(monkeypatch):
 def test_long_retry_after_fails_fast():
     calls, slept = [], []
     llm = OpenAICompatLLM(
-        "https://x/v1", "k", RateLimiter(100, 10**6),
-        transport(lambda r: calls.append(1) or httpx.Response(429, headers={"retry-after": "3600"})),
+        "https://x/v1",
+        "k",
+        RateLimiter(100, 10**6),
+        transport(
+            lambda r: calls.append(1) or httpx.Response(429, headers={"retry-after": "3600"})
+        ),
         sleep=slept.append,
     )
     with pytest.raises(LLMError) as e:
@@ -186,7 +201,9 @@ def test_rate_limiter_keeps_separate_windows_per_key():
 
 def _stream_llm(body):
     return OpenAICompatLLM(
-        "https://x/v1", "", RateLimiter(100, 10**6),
+        "https://x/v1",
+        "",
+        RateLimiter(100, 10**6),
         transport(lambda r: httpx.Response(200, text=body)),
     )
 
@@ -217,8 +234,12 @@ def test_stream_error_chunk_is_provider_error():
 
 def test_complete_non_string_content_is_bad_response():
     llm = OpenAICompatLLM(
-        "https://x/v1", "k", RateLimiter(100, 10**6),
-        transport(lambda r: httpx.Response(200, json={"choices": [{"message": {"content": ["x"]}}]})),
+        "https://x/v1",
+        "k",
+        RateLimiter(100, 10**6),
+        transport(
+            lambda r: httpx.Response(200, json={"choices": [{"message": {"content": ["x"]}}]})
+        ),
     )
     with pytest.raises(LLMError) as e:
         llm.complete(Q, model="m", max_tokens=5)
@@ -226,7 +247,13 @@ def test_complete_non_string_content_is_bad_response():
 
 
 def test_defaults_are_current_groq_models(monkeypatch):
-    for k in ("ANSWER_MODEL", "UTILITY_MODEL", "LLM_TPM", "LLM_REASONING_EFFORT", "MAX_ANSWER_TOKENS"):
+    for k in (
+        "ANSWER_MODEL",
+        "UTILITY_MODEL",
+        "LLM_TPM",
+        "LLM_REASONING_EFFORT",
+        "MAX_ANSWER_TOKENS",
+    ):
         monkeypatch.delenv(k, raising=False)
     s = Settings()
     assert (s.answer_model, s.utility_model) == ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
@@ -247,3 +274,19 @@ def test_reasoning_effort_sent_only_when_set():
         Q, model="m", max_tokens=5
     )
     assert seen[0]["reasoning_effort"] == "low" and "reasoning_effort" not in seen[1]
+
+
+def test_settings_read_key_from_backend_env_file(tmp_path, monkeypatch):
+    from legalrag.config import ENV_FILE
+
+    assert ENV_FILE == Path(__file__).resolve().parents[1] / ".env"
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    env = tmp_path / ".env"
+    env.write_text("GROQ_API_KEY=from-file\n", encoding="utf-8")
+    monkeypatch.setitem(Settings.model_config, "env_file", env)
+    assert Settings().llm_api_key == "from-file"
+
+
+def test_unit_tests_ignore_the_real_env_file():
+    assert Settings.model_config.get("env_file") is None

@@ -6,13 +6,21 @@ import pytest
 from fastapi.testclient import TestClient
 
 from legalrag.api.app import create_app
-from legalrag.config import Settings
+from legalrag.config import ENV_FILE, Settings
+
+
+def _settings(**overrides):
+    """A Settings that reads backend/.env (like the running app) if it exists."""
+    kwargs = {"_env_file": ENV_FILE} if ENV_FILE.exists() else {}
+    return Settings(**kwargs, **overrides)
+
 
 pytestmark = [
     pytest.mark.slow,
     pytest.mark.skipif(
-        not (os.getenv("LLM_API_KEY") or os.getenv("GROQ_API_KEY")),
-        reason="set LLM_API_KEY or GROQ_API_KEY to run against the real provider",
+        not (os.getenv("LLM_API_KEY") or os.getenv("GROQ_API_KEY") or _settings().llm_api_key),
+        reason="set LLM_API_KEY or GROQ_API_KEY, or put one in backend/.env, to run against"
+        " the real provider",
     ),
 ]
 
@@ -23,7 +31,7 @@ def _upload(c, pdf, name):
 
 
 def test_real_risk_worry_and_compare(tmp_path, contract_pdf, plain_letter_pdf):
-    with TestClient(create_app(Settings(data_dir=tmp_path))) as c:
+    with TestClient(create_app(_settings(data_dir=tmp_path))) as c:
         a = _upload(c, contract_pdf, "m.pdf")
         b = _upload(c, plain_letter_pdf, "l.pdf")
 
