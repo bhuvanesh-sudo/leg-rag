@@ -165,6 +165,30 @@ are retried on the next run. Progress is kept per configuration (models, prompts
 question set, sample files), so changing any of them starts a separate run. Exit code 1 means no
 question could be answered at all (check your key and `LLM_BASE_URL`).
 
+## Analysis
+
+Three features build on the same index. Each one runs as a background job: `POST` starts it
+(202 while running, 200 with the stored result when a current one exists, `{"rerun": true}` to
+force a fresh run) and `GET` polls its state (`running`, `ready` or `failed` with a readable
+error). Results are cached per document content and prompt version, and cleared on reindex or
+delete. A job cut off by a server restart is marked failed on the next start.
+
+- **Risk scan** (`/documents/{id}/risk`): regular expressions flag candidate clauses across
+  16 risk types (non-compete, auto-renewal, liability caps, unilateral amendment and so on),
+  then the utility model confirms each candidate in batches of six and rates it HIGH, MEDIUM or
+  LOW with a plain-English explanation. Quotes are only kept when they match the clause text,
+  and every finding links to its page and highlight boxes.
+- **Worry list** (`/documents/{id}/worry`): one call to the answer model turns the risk findings
+  into a short prioritised list of what to ask about before signing, each item pointing back to
+  the findings it rests on. It reuses a current risk scan instead of running a new one.
+- **Compare** (`/compare`, body `{"doc_a", "doc_b"}`; poll with query parameters): retrieves
+  the top passages from each document for five aspects (termination, liability, payment,
+  intellectual property, confidentiality) and asks the answer model, in one call, how they
+  differ and which side each difference favours. Citations point into either document.
+
+A risk scan of a typical contract takes a few utility-model calls; the worry list and a
+comparison take one answer-model call each, so all three fit the free Groq tier.
+
 ## Example
 
 ```bash
@@ -197,3 +221,6 @@ setups, for example `{"use_dense": false, "fusion": "none", "rerank": false}` fo
 | DELETE | `/chats/{id}`                | Delete a chat                             |
 | POST   | `/chats/{id}/messages`       | Ask a question (streamed answer)          |
 | GET    | `/eval/runs`, `/eval/runs/{id}` | Stored evaluation runs                 |
+| POST/GET | `/documents/{id}/risk`     | Start / read the risk scan                |
+| POST/GET | `/documents/{id}/worry`    | Start / read the worry list               |
+| POST/GET | `/compare`                 | Start / read a comparison of two documents |

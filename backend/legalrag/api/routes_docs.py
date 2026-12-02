@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, File, Request, Response, UploadF
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
+from legalrag.analysis.store import clear_for_document
 from legalrag.api.app import api_error
 from legalrag.documents import delete_document, get_document, list_documents, set_status
 from legalrag.ingest.jobs import UploadRejected, create_document, ingest_document
@@ -88,6 +89,7 @@ def delete_one(request: Request, doc_id: str):
     if doc.status in IN_PROGRESS:
         raise api_error(409, "processing", "Document is still processing.")
     with request.app.state.db.session() as conn:
+        clear_for_document(conn, doc_id)
         delete_document(conn, doc_id)
     path = request.app.state.settings.uploads_dir / f"{doc_id}.pdf"
     try:
@@ -103,6 +105,7 @@ def reindex(request: Request, tasks: BackgroundTasks, doc_id: str):
     if doc.status in IN_PROGRESS:
         raise api_error(409, "processing", "Document is still processing.")
     with request.app.state.db.session() as conn:
+        clear_for_document(conn, doc_id)
         set_status(conn, doc_id, "queued")
         doc = get_document(conn, doc_id)
     _schedule(request, tasks, doc_id)

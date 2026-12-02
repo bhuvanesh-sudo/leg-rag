@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from legalrag.analysis.store import recover_interrupted_analyses
 from legalrag.config import Settings, get_settings
 from legalrag.db import Database, migrate
 from legalrag.generation.llm import LLM, OpenAICompatLLM, RateLimiter
@@ -60,6 +61,7 @@ def create_app(
         db = Database(settings.db_path)
         migrate(db)
         recover_interrupted(db)
+        recover_interrupted_analyses(db)
         app.state.settings = settings
         app.state.db = db
         app.state.embedder = embedder or _load(settings.embed_model, BgeEmbedder)
@@ -75,6 +77,7 @@ def create_app(
         allow_headers=["*"],
     )
 
+    from legalrag.api.routes_analysis import router as analysis_router
     from legalrag.api.routes_chat import router as chat_router
     from legalrag.api.routes_docs import router as docs_router
     from legalrag.api.routes_eval import router as eval_router
@@ -84,4 +87,5 @@ def create_app(
     app.include_router(search_router)
     app.include_router(eval_router)
     app.include_router(chat_router)
+    app.include_router(analysis_router)
     return app
