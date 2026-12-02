@@ -29,7 +29,7 @@ eval = ["matplotlib>=3.8"]
 include = ["legalrag*"]
 
 [tool.setuptools.package-data]
-legalrag = ["migrations/*.sql", "generation/prompts/*.md"]
+legalrag = ["migrations/*.sql", "generation/prompts/*.md", "analysis/prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
