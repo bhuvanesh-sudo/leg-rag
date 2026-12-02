@@ -109,3 +109,32 @@ def test_invalid_severity_and_unsent_ids_dropped(db, ingested):
     with db.session() as c:
         rep = run_risk(c, ingested.id, FakeLLM(respond), "small")
     assert rep.findings == []
+
+
+def test_tolerates_stringified_id_bool_and_lowercase_severity(db, ingested):
+    """Real models in JSON mode sometimes send "1"/"true"/"medium" instead of 1/true/"MEDIUM"."""
+
+    def respond(messages, model):
+        for cid, text in re.findall(
+            r'<clause id="(\d+)"[^>]*>\n(.*?)\n</clause>', messages[-1]["content"], re.S
+        ):
+            if "terminate this Agreement" in text:
+                return json.dumps(
+                    {
+                        "results": [
+                            {
+                                "id": str(cid),
+                                "is_risk": "true",
+                                "clause_type": "Termination",
+                                "severity": "medium",
+                                "explanation": "e",
+                                "quote": "terminate this Agreement for any reason",
+                            }
+                        ]
+                    }
+                )
+        return json.dumps({"results": []})
+
+    with db.session() as c:
+        rep = run_risk(c, ingested.id, FakeLLM(respond), "small")
+    assert len(rep.findings) == 1 and rep.findings[0].severity == "MEDIUM"

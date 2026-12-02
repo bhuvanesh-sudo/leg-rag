@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from legalrag.analysis.jsonutil import as_bool, as_int
 from legalrag.analysis.patterns import Candidate, find_candidates
 from legalrag.analysis.prompts import load_analysis_prompt
 from legalrag.documents import list_chunks
@@ -38,8 +39,8 @@ def _ask(batch: list[tuple[int, Candidate]], llm: LLM, model: str) -> dict[int, 
     for item in results:
         if not isinstance(item, dict):
             continue
-        cid = item.get("id")
-        if type(cid) is int and cid in allowed:
+        cid = as_int(item.get("id"))
+        if cid is not None and cid in allowed:
             out[cid] = item
     return out
 
@@ -54,8 +55,11 @@ def run_risk(conn: sqlite3.Connection, doc_id: str, llm: LLM, model: str) -> Ris
         verdicts = _ask(batch, llm, model)
         for cid, cand in batch:
             v = verdicts.get(cid)
-            if v and v.get("is_risk") is True and v.get("severity") in SEVERITY_ORDER:
-                confirmed.append((cand, v))
+            if not v or as_bool(v.get("is_risk")) is not True:
+                continue
+            severity = str(v.get("severity") or "").strip().upper()
+            if severity in SEVERITY_ORDER:
+                confirmed.append((cand, {**v, "severity": severity}))
 
     confirmed.sort(key=lambda cv: (SEVERITY_ORDER[cv[1]["severity"]], cv[0].chunk.ord))
     findings = []

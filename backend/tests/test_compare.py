@@ -80,3 +80,29 @@ def test_invalid_favours_becomes_neutral(db, embedder, reranker, ingested, other
         )
     pay = next(a for a in rep.aspects if a.aspect == "payment")
     assert pay.differences[0].favours == "neutral"
+
+
+def test_tolerates_stringified_numbers_and_uppercase_favours(
+    db, embedder, reranker, ingested, other
+):
+    reply = {
+        "aspects": [
+            {
+                "aspect": "payment",
+                "summary": "s",
+                "differences": [{"change": "c", "favours": "A", "a": ["1"], "b": []}],
+            }
+        ]
+    }
+    with db.session() as c:
+        rep = run_compare(
+            c,
+            ingested.id,
+            other.id,
+            embedder,
+            reranker,
+            FakeLLM(lambda m, model: json.dumps(reply)),
+            "big",
+        )
+    pay = next(a for a in rep.aspects if a.aspect == "payment")
+    assert pay.differences[0].favours == "a" and pay.differences[0].a == [1]

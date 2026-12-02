@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from legalrag.analysis.jsonutil import as_int
 from legalrag.analysis.prompts import load_analysis_prompt
 from legalrag.generation.context import build_sources
 from legalrag.generation.llm import LLM, LLMError
@@ -72,8 +73,9 @@ def _block(side: str, texts: dict[int, str]) -> str:
 def _numbers(values, valid: set[int]) -> list[int]:
     seen: list[int] = []
     for v in values or []:
-        if type(v) is int and v in valid and v not in seen:
-            seen.append(v)
+        n = as_int(v)
+        if n is not None and n in valid and n not in seen:
+            seen.append(n)
     return seen
 
 
@@ -119,7 +121,11 @@ def run_compare(
             differences = [
                 CompareDifference(
                     change=str(d.get("change") or "").strip(),
-                    favours=d.get("favours") if d.get("favours") in {"a", "b"} else "neutral",
+                    favours=(
+                        str(d.get("favours") or "").strip().lower()
+                        if str(d.get("favours") or "").strip().lower() in {"a", "b"}
+                        else "neutral"
+                    ),
                     a=_numbers(d.get("a"), valid_a),
                     b=_numbers(d.get("b"), valid_b),
                 )

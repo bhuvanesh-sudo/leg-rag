@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+from legalrag.analysis.jsonutil import as_int
 from legalrag.analysis.prompts import load_analysis_prompt
 from legalrag.generation.llm import LLM, LLMError
 from legalrag.schemas import RiskReport, WorryItem, WorryReport
@@ -45,11 +46,12 @@ def run_worry(risk: RiskReport, llm: LLM, model: str) -> WorryReport:
     for i, item in enumerate(raw_items):
         if not isinstance(item, dict):
             continue
-        ids = [x for x in item.get("finding_ids") or [] if type(x) is int and x in known]
+        ids = [as_int(x) for x in item.get("finding_ids") or []]
+        ids = [x for x in ids if x is not None and x in known]
         if not ids:
             continue
-        priority = item.get("priority")
-        rank = priority if type(priority) is int else 10**6 + i
+        rank = as_int(item.get("priority"))
+        rank = rank if rank is not None else 10**6 + i
         items.append(
             (
                 rank,

@@ -61,3 +61,13 @@ def test_items_validated_sorted_renumbered():
 def test_worry_bad_json():
     with pytest.raises(LLMError, match="worry list could not be read"):
         run_worry(report([finding(1)]), FakeLLM(lambda m, model: "nope"), "big")
+
+
+def test_tolerates_stringified_finding_ids_and_priority():
+    reply = {
+        "summary": "s",
+        "items": [{"priority": "1", "title": "t", "why": "w", "ask": "a", "finding_ids": ["1"]}],
+    }
+    llm = FakeLLM(lambda m, model: json.dumps(reply))
+    rep = run_worry(report([finding(1)]), llm, "big")
+    assert rep.items and rep.items[0].finding_ids == [1]
